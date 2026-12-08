@@ -1,235 +1,306 @@
-#include <iostream>
-#include "MLL.h"
+#include "mll.h"
 
-using namespace std;
-
-// Membuat list kosong
-void createList(ListKelas &L){
+void createListKelas(ListKelas &L) {
     L.first = nullptr;
-};
+    L.last = nullptr;
+}
 
-// Membuat elemen kelas
-adrKelas createKelas(infotypeKelas x){
-
+adrKelas alokasiKelas(InfoKelas data) {
     adrKelas P = new ElmKelas;
-    P->info = x;
+    P->info = data;
     P->next = nullptr;
+    P->prev = nullptr;
     P->firstSiswa = nullptr;
-
     return P;
-};
+}
 
-// Membuat elemen siswa
-adrSiswa createSiswa(infotypeSiswa x){
-    adrSiswa P = new ElmSiswa;
-    P->info = x;
-    P->next = nullptr;
+adrSiswa alokasiSiswa(InfoSiswa data) {
+    adrSiswa C = new ElmSiswa;
+    C->info = data;
+    C->next = nullptr;
+    return C;
+}
 
-    return P;
-};
-
-// Insert kelas
-void insertKelas(ListKelas &L, adrKelas P){
+void insertFirstKelas(ListKelas &L, adrKelas P) {
     if (L.first == nullptr) {
         L.first = P;
-    }else{
-        adrKelas Q = L.first;
-        while (Q->next != nullptr) {
-            Q = Q->next;
-        }
-        Q->next = P;
+        L.last = P;
+    } else {
+        P->next = L.first;
+        L.first->prev = P;
+        L.first = P;
     }
-};
+}
 
-// Insert siswa
-void insertSiswa(adrKelas K, adrSiswa P){
-    if (K != nullptr){
-        if (K->firstSiswa == nullptr){
-            K->firstSiswa = P;
+void insertLastSiswa(adrKelas P, adrSiswa C) {
+    if (P != nullptr && C != nullptr) {
+        C->next = nullptr;
+        if (P->firstSiswa == nullptr) {
+            P->firstSiswa = C;
         } else {
-            adrSiswa Q = K->firstSiswa;
-            while (Q->next != nullptr){
+            adrSiswa Q = P->firstSiswa;
+            while (Q->next != nullptr) {
                 Q = Q->next;
             }
-            Q->next = P;
+            Q->next = C;
         }
     }
-};
+}
 
-// Search kelas berdasarkan kode kelas
-adrKelas searchKelas(ListKelas L, string kode) {
-    adrKelas P;
+void deleteSiswa(adrKelas P, string nis, adrSiswa &C) {
+    C = nullptr;
+    if (P != nullptr && P->firstSiswa != nullptr) {
+        adrSiswa curr = P->firstSiswa;
+        adrSiswa prev = nullptr;
+        bool found = false;
 
-    P = L.first;
+        while (curr != nullptr && !found) {
+            if (curr->info.nis == nis) {
+                found = true;
+            } else {
+                prev = curr;
+                curr = curr->next;
+            }
+        }
 
-    while (P != NULL && P->info.kodeKelas != kode) {
+        if (found) {
+            C = curr;
+            if (prev == nullptr) {
+                P->firstSiswa = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+            C->next = nullptr;
+        }
+    }
+}
+
+void deleteKelas(ListKelas &L, string kodeKelas, adrKelas &P) {
+    P = findKelas(L, kodeKelas);
+    if (P != nullptr) {
+        // Hapus seluruh child (siswa) di dalam kelas P terlebih dahulu
+        adrSiswa curr = P->firstSiswa;
+        while (curr != nullptr) {
+            adrSiswa temp = curr;
+            curr = curr->next;
+            delete temp;
+        }
+        P->firstSiswa = nullptr;
+
+        // Lepas node parent P dari ListKelas
+        if (P == L.first && P == L.last) {
+            L.first = nullptr;
+            L.last = nullptr;
+        } else if (P == L.first) {
+            L.first = P->next;
+            L.first->prev = nullptr;
+        } else if (P == L.last) {
+            L.last = P->prev;
+            L.last->next = nullptr;
+        } else {
+            P->prev->next = P->next;
+            P->next->prev = P->prev;
+        }
+        P->next = nullptr;
+        P->prev = nullptr;
+    }
+}
+
+adrKelas findKelas(ListKelas L, string kodeKelas) {
+    adrKelas P = L.first;
+    adrKelas foundKelas = nullptr;
+    while (P != nullptr && foundKelas == nullptr) {
+        if (P->info.kodeKelas == kodeKelas) {
+            foundKelas = P;
+        }
         P = P->next;
     }
-
-    return P;
+    return foundKelas;
 }
 
-// Search siswa berdasarkan NIS
-adrSiswa searchSiswa(adrKelas K, string NIS) {
-    adrSiswa P;
-
-    if (K != NULL) {
-        P = K->firstSiswa;
-
-        while (P != NULL && P->info.NIS != NIS) {
-            P = P->next;
-        }
-
-        return P;
-    }
-
-    return NULL;
-}
-
-// Menghitung jumlah siswa dalam kelas
-int countSiswa(adrKelas K) {
-    adrSiswa P;
-    int jumlah;
-
-    jumlah = 0;
-
-    if (K != NULL) {
-        P = K->firstSiswa;
-
-        while (P != NULL) {
-            jumlah = jumlah + 1;
-            P = P->next;
-        }
-    }
-
-    return jumlah;
-}
-
-// Delete siswa berdasarkan NIS
-void deleteSiswa(adrKelas K, string NIS) {
-    adrSiswa P;
-    adrSiswa Q;
-
-    if (K == NULL || K->firstSiswa == NULL) {
-        cout << "Data siswa tidak ditemukan!" << endl;
-    } else {
-        P = K->firstSiswa;
-
-        if (P->info.NIS == NIS) {
-            K->firstSiswa = P->next;
-            delete P;
-
-            cout << "Siswa berhasil dihapus!" << endl;
-        } else {
-            Q = P;
-
-            while (P != NULL && P->info.NIS != NIS) {
-                Q = P;
-                P = P->next;
+adrSiswa findSiswaInKelas(adrKelas P, string nis) {
+    adrSiswa foundSiswa = nullptr;
+    if (P != nullptr) {
+        adrSiswa C = P->firstSiswa;
+        while (C != nullptr && foundSiswa == nullptr) {
+            if (C->info.nis == nis) {
+                foundSiswa = C;
             }
+            C = C->next;
+        }
+    }
+    return foundSiswa;
+}
 
-            if (P == NULL) {
-                cout << "Data siswa tidak ditemukan!" << endl;
+adrSiswa findSiswaGlobal(ListKelas L, string nis, adrKelas &kelasAsal) {
+    adrKelas P = L.first;
+    adrSiswa foundSiswa = nullptr;
+    kelasAsal = nullptr;
+
+    while (P != nullptr && foundSiswa == nullptr) {
+        adrSiswa C = findSiswaInKelas(P, nis);
+        if (C != nullptr) {
+            foundSiswa = C;
+            kelasAsal = P;
+        }
+        P = P->next;
+    }
+    return foundSiswa;
+}
+
+bool isSiswaInKelas(adrKelas P, string nis) {
+    return (findSiswaInKelas(P, nis) != nullptr);
+}
+
+int countSiswaInKelas(adrKelas P) {
+    int count = 0;
+    if (P != nullptr) {
+        adrSiswa C = P->firstSiswa;
+        while (C != nullptr) {
+            count++;
+            C = C->next;
+        }
+    }
+    return count;
+}
+
+void showAllKelasAndSiswa(ListKelas L) {
+    if (L.first == nullptr) {
+        cout << "Data kelas masih kosong." << endl;
+    } else {
+        adrKelas P = L.first;
+        while (P != nullptr) {
+            int jml = countSiswaInKelas(P);
+            cout << "==========================================" << endl;
+            cout << "Kode Kelas : " << P->info.kodeKelas
+                 << " (Tingkat " << P->info.tingkat << ")" << endl;
+            cout << "Wali Kelas : " << P->info.waliKelas << endl;
+            cout << "Kapasitas  : " << jml << " / " << P->info.kapasitas << " siswa" << endl;
+            cout << "Daftar Siswa:" << endl;
+
+            adrSiswa C = P->firstSiswa;
+            if (C == nullptr) {
+                cout << "  - Belum ada siswa terdaftar." << endl;
             } else {
-                Q->next = P->next;
-                delete P;
-
-                cout << "Siswa berhasil dihapus!" << endl;
+                int no = 1;
+                while (C != nullptr) {
+                    cout << "  " << no << ". [" << C->info.nis << "] " << C->info.nama
+                         << " | Tugas: " << C->info.nilaiTugas
+                         << " | UTS: " << C->info.nilaiUTS
+                         << " | UAS: " << C->info.nilaiUAS
+                         << " | Rata-rata: " << C->info.nilaiRataRata << endl;
+                    no++;
+                    C = C->next;
+                }
             }
+            P = P->next;
         }
     }
 }
 
-// Delete kelas berdasarkan kode kelas
-void deleteKelas(ListKelas &L, string kode) {
-    adrKelas P;
-    adrKelas Q;
-    adrSiswa S;
+void showAllSiswaWithKelas(ListKelas L) {
+    adrKelas P = L.first;
+    bool adaSiswa = false;
+    cout << "=== DAFTAR SELURUH SISWA & KELASNYA ===" << endl;
+    while (P != nullptr) {
+        adrSiswa C = P->firstSiswa;
+        while (C != nullptr) {
+            adaSiswa = true;
+            cout << "- NIS: " << C->info.nis
+                 << " | Nama: " << C->info.nama
+                 << " | Kelas: " << P->info.kodeKelas
+                 << " (Tingkat " << P->info.tingkat << ")"
+                 << " | Rata-rata: " << C->info.nilaiRataRata << endl;
+            C = C->next;
+        }
+        P = P->next;
+    }
+    if (!adaSiswa) {
+        cout << "Belum ada data siswa di seluruh kelas." << endl;
+    }
+}
 
-    P = L.first;
+// FUNGSIONALITAS KHUSUS 3: Memindahkan siswa ke kelas lain pada tingkat yang sama
+void pindahKelasSiswa(ListKelas &L, string nis, string kodeKelasTujuan) {
+    adrKelas kelasAsal = nullptr;
+    adrSiswa siswa = findSiswaGlobal(L, nis, kelasAsal);
+    adrKelas kelasTujuan = findKelas(L, kodeKelasTujuan);
 
-    if (P == NULL) {
-        cout << "Data kelas kosong!" << endl;
+    if (siswa == nullptr) {
+        cout << "[Gagal] Siswa dengan NIS " << nis << " tidak ditemukan." << endl;
+    } else if (kelasTujuan == nullptr) {
+        cout << "[Gagal] Kelas tujuan " << kodeKelasTujuan << " tidak ditemukan." << endl;
+    } else if (kelasAsal == kelasTujuan) {
+        cout << "[Gagal] Siswa sudah terdaftar di kelas " << kodeKelasTujuan << "." << endl;
+    } else if (kelasAsal->info.tingkat != kelasTujuan->info.tingkat) {
+        cout << "[Gagal] Tingkat kelas berbeda! Asal tingkat " << kelasAsal->info.tingkat
+             << ", sedangkan tujuan tingkat " << kelasTujuan->info.tingkat << "." << endl;
+    } else if (countSiswaInKelas(kelasTujuan) >= kelasTujuan->info.kapasitas) {
+        cout << "[Gagal] Kapasitas kelas tujuan (" << kelasTujuan->info.kodeKelas << ") sudah penuh." << endl;
     } else {
-        if (P->info.kodeKelas == kode) {
-            L.first = P->next;
+        adrSiswa dipindah = nullptr;
+        deleteSiswa(kelasAsal, nis, dipindah);
+        if (dipindah != nullptr) {
+            insertLastSiswa(kelasTujuan, dipindah);
+            cout << "[Berhasil] Siswa " << dipindah->info.nama << " (" << nis
+                 << ") dipindahkan dari " << kelasAsal->info.kodeKelas
+                 << " ke " << kelasTujuan->info.kodeKelas << "." << endl;
+        }
+    }
+}
+
+// FUNGSIONALITAS KHUSUS 4: Kelas dengan rata-rata nilai tertinggi & siswa di bawah KKM
+void laporanKelasTertinggiDanKKM(ListKelas L, float kkm) {
+    if (L.first == nullptr) {
+        cout << "Data kelas kosong." << endl;
+    } else {
+        adrKelas P = L.first;
+        adrKelas kelasTerbaik = nullptr;
+        float maxRataKelas = -1.0f;
+
+        cout << "=== SISWA DENGAN NILAI DI BAWAH KKM (" << kkm << ") ===" << endl;
+        bool adaDibawahKKM = false;
+
+        while (P != nullptr) {
+            adrSiswa C = P->firstSiswa;
+            float totalNilaiKelas = 0.0f;
+            int jumlahSiswa = 0;
+
+            while (C != nullptr) {
+                totalNilaiKelas += C->info.nilaiRataRata;
+                jumlahSiswa++;
+
+                if (C->info.nilaiRataRata < kkm) {
+                    adaDibawahKKM = true;
+                    cout << "- [" << C->info.nis << "] " << C->info.nama
+                         << " (Kelas " << P->info.kodeKelas << ") -> Nilai: "
+                         << C->info.nilaiRataRata << endl;
+                }
+                C = C->next;
+            }
+
+            if (jumlahSiswa > 0) {
+                float rataKelas = totalNilaiKelas / jumlahSiswa;
+                if (rataKelas > maxRataKelas) {
+                    maxRataKelas = rataKelas;
+                    kelasTerbaik = P;
+                }
+            }
+            P = P->next;
+        }
+
+        if (!adaDibawahKKM) {
+            cout << "Tidak ada siswa yang nilainya di bawah KKM." << endl;
+        }
+
+        cout << "\n=== KELAS DENGAN RATA-RATA NILAI TERTINGGI ===" << endl;
+        if (kelasTerbaik != nullptr) {
+            cout << "Kode Kelas     : " << kelasTerbaik->info.kodeKelas << endl;
+            cout << "Tingkat        : " << kelasTerbaik->info.tingkat << endl;
+            cout << "Wali Kelas     : " << kelasTerbaik->info.waliKelas << endl;
+            cout << "Rata-rata Kelas: " << maxRataKelas << endl;
         } else {
-            Q = P;
-
-            while (P != NULL && P->info.kodeKelas != kode) {
-                Q = P;
-                P = P->next;
-            }
-
-            if (P == NULL) {
-                cout << "Kelas tidak ditemukan!" << endl;
-                return;
-            }
-
-            Q->next = P->next;
-        }
-
-        // Menghapus seluruh siswa dalam kelas
-        S = P->firstSiswa;
-
-        while (S != NULL) {
-            adrSiswa R;
-
-            R = S;
-            S = S->next;
-            delete R;
-        }
-
-        delete P;
-
-        cout << "Kelas dan seluruh siswanya berhasil dihapus!" << endl;
-    }
-}
-
-// Menampilkan seluruh kelas dan siswa
-void showSiswa(adrKelas K) {
-    adrSiswa P;
-
-    if (K == NULL || K->firstSiswa == NULL) {
-        cout << "Belum ada siswa dalam kelas!" << endl;
-    } else {
-        P = K->firstSiswa;
-
-        while (P != NULL) {
-            cout << "NIS           : " << P->info.NIS << endl;
-            cout << "Nama          : " << P->info.nama << endl;
-            cout << "Nilai Tugas   : " << P->info.nilaiTugas << endl;
-            cout << "Nilai UTS     : " << P->info.nilaiUTS << endl;
-            cout << "Nilai UAS     : " << P->info.nilaiUAS << endl;
-            cout << "Nilai Rata-rata: " << P->info.nilaiRataRata << endl;
-            cout << "-----------------------------" << endl;
-
-            P = P->next;
-        }
-    }
-}
-
-// Menampilkan seluruh siswa dalam kelas
-void showAll(ListKelas L) {
-    adrKelas P;
-
-    P = L.first;
-
-    if (P == NULL) {
-        cout << "Belum ada data kelas!" << endl;
-    } else {
-        while (P != NULL) {
-            cout << "\n================================" << endl;
-            cout << "KODE KELAS : " << P->info.kodeKelas << endl;
-            cout << "TINGKAT    : " << P->info.tingkat << endl;
-            cout << "WALI KELAS : " << P->info.waliKelas << endl;
-            cout << "KAPASITAS  : " << P->info.kapasitas << endl;
-            cout << "JUMLAH SISWA: " << countSiswa(P) << endl;
-            cout << "================================" << endl;
-
-            showSiswa(P);
-
-            P = P->next;
+            cout << "Belum ada kelas yang memiliki siswa untuk dihitung rata-ratanya." << endl;
         }
     }
 }
