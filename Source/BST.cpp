@@ -232,7 +232,7 @@ void tampilPeringkat10Besar(adrBST root) {
     }
 }
 
-// ==================== FUNGSIONALITAS SARAN (OPSIONAL) ====================
+// ==================== FUNGSIONALITAS SARAN ====================
 
 char konversiPredikat(float nilaiRataRata) {
     if (nilaiRataRata >= 85.0f) {
@@ -245,5 +245,41 @@ char konversiPredikat(float nilaiRataRata) {
         return 'D';
     } else {
         return 'E';
+    }
+}
+
+void kenaikanKelasMassal(ListKelas &L, adrBST &root, string kodeAsal, string kodeTujuan, float kkm) {
+    adrKelas asal = findKelas(L, kodeAsal);
+    adrKelas tujuan = findKelas(L, kodeTujuan);
+
+    if (asal == nullptr || tujuan == nullptr) {
+        cout << "Gagal: Kelas asal atau kelas tujuan tidak ditemukan." << endl;
+    } else if (tujuan->info.tingkat != asal->info.tingkat + 1) {
+        cout << "Gagal: Tingkat kelas tujuan harus 1 tingkat di atas kelas asal." << endl;
+    } else {
+        int jumlahNaik = 0;
+        int jumlahTertahan = 0;
+        adrSiswa curr = asal->firstSiswa;
+
+        while (curr != nullptr) {
+            adrSiswa nextSiswa = curr->next;
+            if (curr->info.nilaiRataRata >= kkm && countSiswaInKelas(tujuan) < tujuan->info.kapasitas) {
+                adrSiswa lepas = nullptr;
+                string nisSiswa = curr->info.nis;
+                deleteSiswa(asal, nisSiswa, lepas);
+                if (lepas != nullptr) {
+                    insertLastSiswa(tujuan, lepas);
+                    updateKelasDiBST(root, nisSiswa, kodeTujuan);
+                    jumlahNaik++;
+                }
+            } else {
+                jumlahTertahan++;
+            }
+            curr = nextSiswa;
+        }
+
+        cout << "Kenaikan kelas selesai: " << jumlahNaik << " siswa naik ke "
+             << kodeTujuan << ", " << jumlahTertahan << " siswa bertahan di "
+             << kodeAsal << "." << endl;
     }
 }

@@ -107,11 +107,17 @@ void reverseInOrder10(adrBST root, int &counter);
    F.S. Helper rekursif traversal kanan-akar-kiri untuk mencetak maksimal 10 peringkat teratas */
 
 // ==========================================
-// FUNGSIONALITAS SARAN (OPSIONAL)
+// FUNGSIONALITAS SARAN
 // ==========================================
 
+// Fungsionalitas Saran 1: Berguna untuk melihat hasil konversi nilai jadi A-E
 char konversiPredikat(float nilaiRataRata);
 /* I.S. nilaiRataRata terdefinisi (0 - 100)
    F.S. Mengembalikan predikat huruf ('A', 'B', 'C', 'D', atau 'E') */
 
+// Fungsionalitas Saran 2: Kenaikan kelas massal untuk siswa yang lulus KKM
+void kenaikanKelasMassal(ListKelas &L, adrBST &root, string kodeAsal, string kodeTujuan, float kkm);
+/* I.S. List L, root BST, kodeAsal, kodeTujuan, dan kkm terdefinisi
+   F.S. Siswa di kelas asal dengan nilaiRataRata >= kkm dipindah ke kelas tujuan (tingkat + 1)
+        selama kapasitas tujuan mencukupi, dan kodeKelas di BST ikut diperbarui */
 #endif
