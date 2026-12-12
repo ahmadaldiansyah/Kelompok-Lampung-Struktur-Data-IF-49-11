@@ -25,6 +25,9 @@ struct InfoSiswa {
     float nilaiUTS;
     float nilaiUAS;
     float nilaiRataRata;
+    int hadir = 0;
+    int izin = 0;
+    int alfa = 0;
 };
 
 // Node Child (Singly Linked List di dalam masing-masing Parent)
@@ -127,4 +130,12 @@ void laporanKelasTertinggiDanKKM(ListKelas L, float kkm);
    F.S. Menampilkan kelas dengan rata-rata nilai siswa tertinggi di sekolah, serta daftar seluruh
         siswa yang memiliki nilai rata-rata di bawah KKM */
 
+// Fungsionalitas Saran 3: Mencatat dan menampilkan rekap kehadiran per siswa
+void catatKehadiranSiswa(ListKelas &L, string nis, int hadir, int izin, int alfa);
+/* I.S. List L, nis, serta tambahan jumlah hadir, izin, dan alfa terdefinisi
+   F.S. Data kehadiran siswa ber-nis bertambah sesuai input jika siswa ditemukan */
+
+void tampilRekapKehadiran(ListKelas L);
+/* I.S. List L terdefinisi
+   F.S. Menampilkan rekap kehadiran (Hadir, Izin, Alfa, dan persentase hadir) seluruh siswa per kelas */
 #endif
