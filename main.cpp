@@ -239,16 +239,16 @@ int main() {
                 cout << "Nilai Tertinggi : " << maxNilai(root) << endl;
             }
         
-            } else if (pilihan == 12) {
-                string asal, tujuan;
-                float kkm;
-                cout << "Kode Kelas Asal (mis. 10-A): ";
-                cin >> asal;
-                cout << "Kode Kelas Tujuan (mis. 11-A): ";
-                cin >> tujuan;
-                cout << "Batas Nilai KKM: ";
-                cin >> kkm;
-                kenaikanKelasMassal(L, root, asal, tujuan, kkm);
+        } else if (pilihan == 12) {
+            string asal, tujuan;
+            float kkm;
+            cout << "Kode Kelas Asal (mis. 10-A): ";
+            cin >> asal;
+            cout << "Kode Kelas Tujuan (mis. 11-A): ";
+            cin >> tujuan;
+            cout << "Batas Nilai KKM: ";
+            cin >> kkm;
+            kenaikanKelasMassal(L, root, asal, tujuan, kkm);
 
         } else if (pilihan == 13) {
             int sub;
