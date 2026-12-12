@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
-#include "Header/MLL.h"
-#include "Header/BST.h"
+#include "MLL.h"
+#include "BST.h"
 
 using namespace std;
 
@@ -22,6 +22,8 @@ void tampilMenu() {
     cout << "9.  [Wajib #3] Pindah Kelas Siswa (MLL + Sync BST)" << endl;
     cout << "10. [Wajib #4] Kelas Rata-Rata Tertinggi & Di Bawah KKM (MLL)" << endl;
     cout << "11. Traversal & Statistik BST (In/Pre/Post, Min/Max/Tinggi)" << endl;
+    cout << "12. [Saran #2] Kenaikan Kelas Massal (Lulus KKM)" << endl;
+    cout << "13. [Saran #3] Catat & Rekap Kehadiran Siswa" << endl;
     cout << "0.  Keluar" << endl;
     cout << "=============================================" << endl;
     cout << "Pilihan Anda: ";
@@ -235,6 +237,37 @@ int main() {
             if (root != nullptr) {
                 cout << "Nilai Terendah  : " << minNilai(root) << endl;
                 cout << "Nilai Tertinggi : " << maxNilai(root) << endl;
+            }
+        
+            } else if (pilihan == 12) {
+                string asal, tujuan;
+                float kkm;
+                cout << "Kode Kelas Asal (mis. 10-A): ";
+                cin >> asal;
+                cout << "Kode Kelas Tujuan (mis. 11-A): ";
+                cin >> tujuan;
+                cout << "Batas Nilai KKM: ";
+                cin >> kkm;
+                kenaikanKelasMassal(L, root, asal, tujuan, kkm);
+
+        } else if (pilihan == 13) {
+            int sub;
+            cout << "1. Input Kehadiran Siswa | 2. Tampilkan Rekap Kehadiran: ";
+            cin >> sub;
+            if (sub == 1) {
+                string nis;
+                int h, i, a;
+                cout << "NIS Siswa: ";
+                cin >> nis;
+                cout << "Tambah Hadir: ";
+                cin >> h;
+                cout << "Tambah Izin: ";
+                cin >> i;
+                cout << "Tambah Alfa: ";
+                cin >> a;
+                catatKehadiranSiswa(L, nis, h, i, a);
+            } else {
+                tampilRekapKehadiran(L);
             }
 
         } else if (pilihan == 0) {
