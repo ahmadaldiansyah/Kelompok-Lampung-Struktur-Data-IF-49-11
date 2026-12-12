@@ -304,3 +304,43 @@ void laporanKelasTertinggiDanKKM(ListKelas L, float kkm) {
         }
     }
 }
+
+// Fungsionalitas Saran 3: Mencatat dan menampilkan rekap kehadiran per siswa
+void catatKehadiranSiswa(ListKelas &L, string nis, int hadir, int izin, int alfa) {
+    adrKelas kelasAsal = nullptr;
+    adrSiswa S = findSiswaGlobal(L, nis, kelasAsal);
+    if (S != nullptr) {
+        S->info.hadir += hadir;
+        S->info.izin += izin;
+        S->info.alfa += alfa;
+        cout << "Kehadiran " << S->info.nama << " berhasil diperbarui." << endl;
+    } else {
+        cout << "Siswa dengan NIS " << nis << " tidak ditemukan." << endl;
+    }
+}
+
+void tampilRekapKehadiran(ListKelas L) {
+    cout << "=== Rekap Kehadiran Siswa ===" << endl;
+    adrKelas K = L.first;
+    while (K != nullptr) {
+        cout << "\nKelas: " << K->info.kodeKelas << " (Tingkat " << K->info.tingkat << ")" << endl;
+        adrSiswa S = K->firstSiswa;
+        if (S == nullptr) {
+            cout << "  (Belum ada siswa)" << endl;
+        }
+        while (S != nullptr) {
+            int total = S->info.hadir + S->info.izin + S->info.alfa;
+            float persen = 0.0f;
+            if (total > 0) {
+                persen = (S->info.hadir * 100.0f) / total;
+            }
+            cout << "  - " << S->info.nama << " (" << S->info.nis << ")"
+                 << " | Hadir: " << S->info.hadir
+                 << ", Izin: " << S->info.izin
+                 << ", Alfa: " << S->info.alfa
+                 << " (" << persen << "%)" << endl;
+            S = S->next;
+        }
+        K = K->next;
+    }
+}
