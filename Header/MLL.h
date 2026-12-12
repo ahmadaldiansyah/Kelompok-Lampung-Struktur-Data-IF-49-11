@@ -130,6 +130,10 @@ void laporanKelasTertinggiDanKKM(ListKelas L, float kkm);
    F.S. Menampilkan kelas dengan rata-rata nilai siswa tertinggi di sekolah, serta daftar seluruh
         siswa yang memiliki nilai rata-rata di bawah KKM */
 
+// ==========================================
+// FUNGSIONALITAS SARAN (OPSIONAL)
+// ==========================================
+
 // Fungsionalitas Saran 3: Mencatat dan menampilkan rekap kehadiran per siswa
 void catatKehadiranSiswa(ListKelas &L, string nis, int hadir, int izin, int alfa);
 /* I.S. List L, nis, serta tambahan jumlah hadir, izin, dan alfa terdefinisi
