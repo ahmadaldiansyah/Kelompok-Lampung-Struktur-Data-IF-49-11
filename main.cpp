@@ -1,7 +1,7 @@
 #include <iostream>
 #include <string>
-#include "MLL.h"
-#include "BST.h"
+#include "Header/MLL.h"
+#include "Header/BST.h"
 
 using namespace std;
 
