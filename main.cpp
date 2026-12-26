@@ -24,6 +24,7 @@ void tampilMenu() {
     cout << "11. Traversal & Statistik BST (In/Pre/Post, Min/Max/Tinggi)" << endl;
     cout << "12. [Saran #2] Kenaikan Kelas Massal (Lulus KKM)" << endl;
     cout << "13. [Saran #3] Catat & Rekap Kehadiran Siswa" << endl;
+    cout << "14. Pencarian Data & Cek Relasi (MLL + BST)" << endl;
     cout << "0.  Keluar" << endl;
     cout << "=============================================" << endl;
     cout << "Pilihan Anda: ";
@@ -68,6 +69,19 @@ void initDummyData(ListKelas &L, adrBST &root) {
     }
 }
 
+// I.S. label terdefinisi
+// F.S. Mengembalikan nilai float yang valid dalam rentang 0 sampai 100
+float inputNilaiValid(string label) {
+    float nilai;
+    cout << label;
+    cin >> nilai;
+    while (nilai < 0.0f || nilai > 100.0f) {
+        cout << "Nilai harus di antara 0 - 100. " << label;
+        cin >> nilai;
+    }
+    return nilai;
+}
+
 int main() {
     ListKelas L;
     adrBST root;
@@ -93,6 +107,10 @@ int main() {
             getline(cin, data.waliKelas);
             cout << "Kapasitas Kelas: ";
             cin >> data.kapasitas;
+            while (data.kapasitas <= 0) {
+                cout << "Kapasitas harus lebih dari 0. Kapasitas Kelas: ";
+                cin >> data.kapasitas;
+            }
 
             if (findKelas(L, data.kodeKelas) != nullptr) {
                 cout << "Gagal: Kode kelas sudah terdaftar." << endl;
@@ -122,12 +140,9 @@ int main() {
                     cin.ignore();
                     cout << "Nama Siswa: ";
                     getline(cin, s.nama);
-                    cout << "Nilai Tugas: ";
-                    cin >> s.nilaiTugas;
-                    cout << "Nilai UTS: ";
-                    cin >> s.nilaiUTS;
-                    cout << "Nilai UAS: ";
-                    cin >> s.nilaiUAS;
+                    s.nilaiTugas = inputNilaiValid("Nilai Tugas: ");
+                    s.nilaiUTS = inputNilaiValid("Nilai UTS: ");
+                    s.nilaiUAS = inputNilaiValid("Nilai UAS: ");
                     s.nilaiRataRata = (s.nilaiTugas + s.nilaiUTS + s.nilaiUAS) / 3.0f;
 
                     insertLastSiswa(K, alokasiSiswa(s));
@@ -192,12 +207,9 @@ int main() {
             float tugas, uts, uas;
             cout << "Masukkan NIS Siswa: ";
             cin >> nis;
-            cout << "Nilai Tugas Baru: ";
-            cin >> tugas;
-            cout << "Nilai UTS Baru: ";
-            cin >> uts;
-            cout << "Nilai UAS Baru: ";
-            cin >> uas;
+            tugas = inputNilaiValid("Nilai Tugas Baru: ");
+            uts = inputNilaiValid("Nilai UTS Baru: ");
+            uas = inputNilaiValid("Nilai UAS Baru: ");
             inputNilaiSiswa(L, root, nis, tugas, uts, uas);
 
         } else if (pilihan == 8) {
@@ -219,9 +231,7 @@ int main() {
             }
 
         } else if (pilihan == 10) {
-            float kkm;
-            cout << "Masukkan batas nilai KKM: ";
-            cin >> kkm;
+            float kkm = inputNilaiValid("Masukkan batas nilai KKM: ");
             laporanKelasTertinggiDanKKM(L, kkm);
 
         } else if (pilihan == 11) {
@@ -246,8 +256,7 @@ int main() {
             cin >> asal;
             cout << "Kode Kelas Tujuan (mis. 11-A): ";
             cin >> tujuan;
-            cout << "Batas Nilai KKM: ";
-            cin >> kkm;
+            kkm = inputNilaiValid("Batas Nilai KKM: ");
             kenaikanKelasMassal(L, root, asal, tujuan, kkm);
 
         } else if (pilihan == 13) {
@@ -268,6 +277,81 @@ int main() {
                 catatKehadiranSiswa(L, nis, h, i, a);
             } else {
                 tampilRekapKehadiran(L);
+            }
+
+        } else if (pilihan == 14) {
+            int subCari;
+            cout << "\n--- Menu Pencarian & Cek Relasi ---" << endl;
+            cout << "1. Cari Kelas berdasarkan Kode Kelas (MLL)" << endl;
+            cout << "2. Cari Siswa berdasarkan NIS (MLL)" << endl;
+            cout << "3. Cek Relasi Siswa dalam Kelas (MLL)" << endl;
+            cout << "4. Cari Node berdasarkan Nilai Rata-Rata (BST)" << endl;
+            cout << "Pilihan pencarian: ";
+            cin >> subCari;
+
+            if (subCari == 1) {
+                string kodeKelas;
+                cout << "Masukkan Kode Kelas: ";
+                cin >> kodeKelas;
+                adrKelas K = findKelas(L, kodeKelas);
+                if (K != nullptr) {
+                    cout << "Kelas ditemukan:" << endl;
+                    cout << "  Kode Kelas : " << K->info.kodeKelas << endl;
+                    cout << "  Tingkat    : " << K->info.tingkat << endl;
+                    cout << "  Wali Kelas : " << K->info.waliKelas << endl;
+                    cout << "  Kapasitas  : " << countSiswaInKelas(K)
+                         << " / " << K->info.kapasitas << " siswa" << endl;
+                } else {
+                    cout << "Kelas dengan kode " << kodeKelas << " tidak ditemukan." << endl;
+                }
+            } else if (subCari == 2) {
+                string nis;
+                cout << "Masukkan NIS Siswa: ";
+                cin >> nis;
+                adrKelas kelasAsal = nullptr;
+                adrSiswa S = findSiswaGlobal(L, nis, kelasAsal);
+                if (S != nullptr && kelasAsal != nullptr) {
+                    cout << "Siswa ditemukan:" << endl;
+                    cout << "  NIS        : " << S->info.nis << endl;
+                    cout << "  Nama       : " << S->info.nama << endl;
+                    cout << "  Kelas      : " << kelasAsal->info.kodeKelas
+                         << " (Tingkat " << kelasAsal->info.tingkat << ")" << endl;
+                    cout << "  Nilai      : Tugas=" << S->info.nilaiTugas
+                         << ", UTS=" << S->info.nilaiUTS
+                         << ", UAS=" << S->info.nilaiUAS << endl;
+                    cout << "  Rata-rata  : " << S->info.nilaiRataRata
+                         << " [" << konversiPredikat(S->info.nilaiRataRata) << "]" << endl;
+                } else {
+                    cout << "Siswa dengan NIS " << nis << " tidak ditemukan." << endl;
+                }
+            } else if (subCari == 3) {
+                string kodeKelas, nis;
+                cout << "Masukkan Kode Kelas: ";
+                cin >> kodeKelas;
+                cout << "Masukkan NIS Siswa : ";
+                cin >> nis;
+                adrKelas K = findKelas(L, kodeKelas);
+                if (K == nullptr) {
+                    cout << "Kelas " << kodeKelas << " tidak ditemukan." << endl;
+                } else if (isSiswaInKelas(K, nis)) {
+                    cout << "Hasil: Siswa dengan NIS " << nis
+                         << " TERDAFTAR di kelas " << kodeKelas << "." << endl;
+                } else {
+                    cout << "Hasil: Siswa dengan NIS " << nis
+                         << " TIDAK terdaftar di kelas " << kodeKelas << "." << endl;
+                }
+            } else if (subCari == 4) {
+                float targetNilai;
+                cout << "Masukkan Nilai Rata-Rata yang dicari: ";
+                cin >> targetNilai;
+                int jumlahKetemu = 0;
+                searchAllBST(root, targetNilai, jumlahKetemu);
+                if (jumlahKetemu == 0) {
+                    cout << "Tidak ditemukan siswa di BST dengan nilai rata-rata mendekati "
+                         << targetNilai << "." << endl;
+                }
+            } else {
+                cout << "Pilihan pencarian tidak valid." << endl;
             }
 
         } else if (pilihan == 0) {
