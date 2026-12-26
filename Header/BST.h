@@ -45,6 +45,11 @@ adrBST searchBST(adrBST root, float nilaiRataRata);
 /* I.S. root terdefinisi, nilaiRataRata terdefinisi
    F.S. Mengembalikan alamat node pertama yang memiliki nilaiRataRata tersebut, atau nullptr jika tidak ada */
 
+void searchAllBST(adrBST root, float targetNilai, int &jumlahKetemu);
+/* I.S. root dan targetNilai terdefinisi, jumlahKetemu bernilai 0
+   F.S. Menampilkan seluruh node BST yang memiliki nilaiRataRata mendekati targetNilai
+        (toleransi 0.01 untuk pembulatan float & menangani key kembar) */
+
 // 3. Menghapus node (kasus daun, satu anak, dan dua anak)
 void deleteBST(adrBST &root, float nilaiRataRata, string nis);
 /* I.S. root terdefinisi, nilaiRataRata dan nis terdefinisi

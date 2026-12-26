@@ -39,6 +39,33 @@ adrBST searchBST(adrBST root, float nilaiRataRata) {
     }
 }
 
+void searchAllBST(adrBST root, float targetNilai, int &jumlahKetemu) {
+    if (root != nullptr) {
+        float toleransi = 0.01f;
+
+        if (targetNilai - toleransi < root->info.nilaiRataRata) {
+            searchAllBST(root->left, targetNilai, jumlahKetemu);
+        }
+
+        float selisih = root->info.nilaiRataRata - targetNilai;
+        if (selisih < 0.0f) {
+            selisih = -selisih;
+        }
+        if (selisih <= toleransi) {
+            jumlahKetemu++;
+            cout << jumlahKetemu << ". " << root->info.nama
+                 << " (NIS: " << root->info.nis << ")"
+                 << " | Kelas: " << root->info.kodeKelas
+                 << " | Rata-rata: " << root->info.nilaiRataRata
+                 << " [" << konversiPredikat(root->info.nilaiRataRata) << "]" << endl;
+        }
+
+        if (targetNilai + toleransi >= root->info.nilaiRataRata) {
+            searchAllBST(root->right, targetNilai, jumlahKetemu);
+        }
+    }
+}
+
 void deleteBST(adrBST &root, float nilaiRataRata, string nis) {
     if (root == nullptr) {
         return;
